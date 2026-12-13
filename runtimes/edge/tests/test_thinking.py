@@ -49,3 +49,13 @@ def test_edge_preserves_harmony_tool_call_recipient():
         parsed.content
         == '<tool_call>{"name": "get_weather", "arguments": {"city": "SF"}}</tool_call>'
     )
+
+
+def test_edge_does_not_wrap_malformed_harmony_tool_call():
+    raw = (
+        "<|start|>assistant<|channel|>analysis<|message|>Need weather."
+        '<|end|><|start|>assistant<|channel|>commentary to=functions.get_weather <|constrain|>json<|message|>{"city": "SF"'
+    )
+    parsed = parse_thinking_response(raw)
+    assert parsed.thinking == "Need weather."
+    assert parsed.content == '{"city": "SF"'

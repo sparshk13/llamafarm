@@ -45,7 +45,10 @@ def _format_harmony_tool_call(header_meta: str, body: str) -> str:
     try:
         arguments: object = json.loads(body)
     except json.JSONDecodeError:
-        arguments = body
+        return body
+
+    if not isinstance(arguments, dict):
+        return body
 
     payload = json.dumps({"name": fn_name, "arguments": arguments})
     return f"<tool_call>{payload}</tool_call>"
